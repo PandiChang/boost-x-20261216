@@ -8,8 +8,16 @@ const entry = JSON.parse(readFileSync(here, "utf8")) as Entry;
 if (!Array.isArray(entry.posts)) {
   throw new Error("POSTS.json must hold a posts array");
 }
+if (entry.posts.length < 1 || entry.posts.length > 4) {
+  throw new Error(`expected between 1 and 4 posts, saw ${entry.posts.length}`);
+}
 
-const posts = entry.posts.map((value) => String(value).trim());
+const posts = entry.posts.map((value) => {
+  if (typeof value !== "string" || value !== value.trim()) {
+    throw new Error(`bad post address: ${String(value)}`);
+  }
+  return value;
+});
 const shape = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
 
 for (const post of posts) {
@@ -22,12 +30,11 @@ const unique = new Set(posts);
 if (unique.size !== posts.length) {
   throw new Error("post addresses must be distinct");
 }
-const handles = new Set(posts.map((post) => post.split("/")[3]));
+const handles = new Set(
+  posts.map((post) => post.split("/")[3].toLowerCase()),
+);
 if (handles.size !== 1) {
   throw new Error("every post must come from the same X account");
-}
-if (posts.length < 1 || posts.length > 4) {
-  throw new Error(`expected between 1 and 4 posts, saw ${posts.length}`);
 }
 
 posts.forEach((post, index) => {
