@@ -1,24 +1,36 @@
 import { readFileSync } from "node:fs";
 
-const raw = readFileSync(new URL("./POSTS.json", import.meta.url), "utf8");
-const data = JSON.parse(raw) as { posts: string[] };
+type Entry = { posts: unknown };
 
-const address = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
-if (!Array.isArray(data.posts) || data.posts.length === 0 || data.posts.length > 4) {
-  throw new Error(`expected 1 to 4 posts, got ${data.posts?.length}`);
-}
-const seen = new Set<string>();
-for (const post of data.posts) {
-  if (typeof post !== "string" || !address.test(post)) {
-    throw new Error(`not a plain X post address: ${String(post)}`);
-  }
-  if (seen.has(post)) {
-    throw new Error(`duplicate post address: ${post}`);
-  }
-  seen.add(post);
+const here = new URL("./POSTS.json", import.meta.url);
+const entry = JSON.parse(readFileSync(here, "utf8")) as Entry;
+
+if (!Array.isArray(entry.posts)) {
+  throw new Error("POSTS.json must hold a posts array");
 }
 
-for (const post of data.posts) {
-  console.log(post);
+const posts = entry.posts.map((value) => String(value).trim());
+const shape = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
+
+for (const post of posts) {
+  if (!shape.test(post)) {
+    throw new Error(`bad post address: ${post}`);
+  }
 }
-console.log(`${data.posts.length} post(s) entered.`);
+
+const unique = new Set(posts);
+if (unique.size !== posts.length) {
+  throw new Error("post addresses must be distinct");
+}
+const handles = new Set(posts.map((post) => post.split("/")[3]));
+if (handles.size !== 1) {
+  throw new Error("every post must come from the same X account");
+}
+if (posts.length < 1 || posts.length > 4) {
+  throw new Error(`expected between 1 and 4 posts, saw ${posts.length}`);
+}
+
+posts.forEach((post, index) => {
+  console.log(`${index + 1}. ${post}`);
+});
+console.log(`${posts.length} post(s) entered.`);
