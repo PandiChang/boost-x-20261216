@@ -7,9 +7,10 @@
 Four quote posts boosting make.fun's posts on X, each built around one
 concrete detail and ending in a question a reader can answer in one tap:
 shipping a token launch radar in a weekend versus polishing it for a
-month, the point where a side project stops being a hobby, why a boring
-CSV export tool can out-earn a clever one, and which coach checkout gets
-copied first.
+month, why a boring CSV export tool can out-earn a clever one, which
+coach checkout gets copied first, and whether a warehouse game that took
+$49,523 before its Steam launch should ship first and fix live or wait
+until it feels finished.
 The handed-in addresses live in `POSTS.json`; `main.ts` validates that
 they are plain, distinct X post addresses and prints them.
 
